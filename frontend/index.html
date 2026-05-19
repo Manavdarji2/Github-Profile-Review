@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI GitHub Portfolio Reviewer | Score Your Open Source Impact</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #0d1117;
+            --card-bg: #161b22;
+            --accent-purple: #8957e5;
+            --text-main: #c9d1d9;
+            --text-dim: #8b949e;
+            --border-color: #30363d;
+            --success-green: #238636;
+            --warning-yellow: #d29922;
+            --error-red: #f85149;
+            --github-white: #f0f6fc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            color: var(--github-white);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* --- Section 1: Hero Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(137, 87, 229, 0.1);
+            color: var(--accent-purple);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--accent-purple);
+            margin-bottom: 16px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, #8957e5, #d2a8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        /* --- Section 2: Input Form --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--github-white);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--github-white);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background: #7a49d1;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .note {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-top: 16px;
+        }
+
+        /* --- Section 3: Status Tracker --- */
+        #status-tracker {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+            color: var(--text-dim);
+            transition: color 0.3s;
+        }
+
+        .step.active {
+            color: var(--github-white);
+        }
+
+        .step.done {
+            color: var(--success-green);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .step.active .spinner {
+            display: block;
+        }
+
+        .check {
+            display: none;
+            font-weight: bold;
+        }
+
+        .step.done .check {
+            display: block;
+        }
+
+        .step.done .spinner {
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Section 4: Results Panel --- */
+        #results-panel {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .profile-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            color: var(--text-dim);
+        }
+
+        /* Score Gauge */
+        .score-gauge {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 2s ease-out, stroke 0.5s;
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--github-white);
+        }
+
+        /* Markdown Report */
+        .report-content {
+            padding: 20px 0;
+        }
+
+        .report-content h2 { margin-top: 32px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; color: var(--github-white); }
+        .report-content h3 { margin-top: 24px; margin-bottom: 12px; color: var(--accent-purple); }
+        .report-content p { margin-bottom: 16px; }
+        .report-content ul { margin-bottom: 16px; margin-left: 20px; }
+        .report-content li { margin-bottom: 8px; }
+        .report-content blockquote { border-left: 4px solid var(--accent-purple); padding-left: 16px; margin: 16px 0; font-style: italic; background: rgba(137, 87, 229, 0.05); }
+
+        .actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--text-dim);
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            padding: 40px 0;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Error Box */
+        #error-box {
+            display: none;
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--error-red);
+            color: var(--error-red);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        /* Print styles */
+        @media print {
+            .container { padding: 0; }
+            .btn, #input-section, footer, .badge { display: none; }
+            .card { border: none; box-shadow: none; background: white; color: black; }
+            .report-content h2, .report-content h3 { color: black !important; }
+            body { background: white; color: black; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="badge">Powered by Gemini 2.5 Flash</span>
+        <h1>AI GitHub Portfolio Reviewer</h1>
+        <p>Score your public repositories and open-source impact</p>
+    </header>
+
+    <!-- SECTION 2: INPUT FORM -->
+    <div id="input-section" class="card">
+        <div id="error-box"></div>
+        <div class="form-group">
+            <label for="github_username">GitHub Username</label>
+            <input type="text" id="github_username" placeholder="e.g. torvalds">
+        </div>
+        <div class="form-group">
+            <label for="target_job">Target Role / Tech Stack</label>
+            <input type="text" id="target_job" placeholder="e.g. Senior Backend Engineer (Python/Go)">
+        </div>
+        <button id="analyze-btn" class="btn">Review My Portfolio →</button>
+        <p class="note">Analysis takes 30-45 seconds. Fetches your top public repositories.</p>
+    </div>
+
+    <!-- SECTION 3: STATUS TRACKER -->
+    <div id="status-tracker" class="card">
+        <div class="step" id="step-1">
+            <div class="spinner"></div><div class="check">✓</div>
+            <span>🔍 Fetching GitHub Profile & Repos</span>
+        </div>
+        <div class="step" id="step-2">
+            <div class="spinner"></div><div class="check">✓</div>
+            <span>🧠 Retrieving Historical Performance</span>
+        </div>
+        <div class="step" id="step-3">
+            <div class="spinner"></div><div class="check">✓</div>
+            <span>⚡ Running Deep Code Audit</span>
+        </div>
+        <div class="step" id="step-4">
+            <div class="spinner"></div><div class="check">✓</div>
+            <span>💾 Storing Progress & Insights</span>
+        </div>
+    </div>
+
+    <!-- SECTION 4: RESULTS PANEL -->
+    <div id="results-panel" class="card">
+        <div class="profile-card">
+            <div class="profile-info">
+                <h2 id="res-name">User Name</h2>
+                <p id="res-headline">GitHub Portfolio Review</p>
+            </div>
+            <div class="score-gauge">
+                <svg class="gauge-svg" viewBox="0 0 100 100">
+                    <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                    <circle id="gauge-fill" class="gauge-fill" cx="50" cy="50" r="40" />
+                </svg>
+                <div id="score-val" class="score-text">0</div>
+            </div>
+        </div>
+
+        <div id="report-md" class="report-content">
+            <!-- Markdown injected here -->
+        </div>
+
+        <div class="actions">
+            <button id="download-btn" class="btn">Download Report as PDF</button>
+            <button id="reset-btn" class="btn btn-outline">Analyze Another User</button>
+        </div>
+    </div>
+
+    <footer>
+        Built with Google Gemini + GitHub REST API | Portfolio Reviewer
+    </footer>
+</div>
+
+<script>
+    const API_URL = "/analyze";
+    
+    // UI Elements
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const inputSection = document.getElementById('input-section');
+    const statusTracker = document.getElementById('status-tracker');
+    const resultsPanel = document.getElementById('results-panel');
+    const errorBox = document.getElementById('error-box');
+    
+    const steps = [
+        document.getElementById('step-1'),
+        document.getElementById('step-2'),
+        document.getElementById('step-3'),
+        document.getElementById('step-4')
+    ];
+
+    analyzeBtn.addEventListener('click', async () => {
+        const username = document.getElementById('github_username').value;
+        const job = document.getElementById('target_job').value;
+
+        if (!username || !job) {
+            showError("Please fill in both fields.");
+            return;
+        }
+
+        // 1. Reset and Show Status
+        errorBox.style.display = 'none';
+        inputSection.style.display = 'none';
+        statusTracker.style.display = 'block';
+        resetSteps();
+
+        try {
+            // Start simulation of steps
+            const simulationPromise = runStatusSimulation();
+
+            // 2. Call API
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ github_username: username, target_job: job })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Ensure simulation is visually clear
+                await simulationPromise;
+                showResults(data);
+            } else {
+                throw new Error(data.error || "Analysis failed");
+            }
+
+        } catch (err) {
+            showError(err.message);
+            statusTracker.style.display = 'none';
+            inputSection.style.display = 'block';
+        }
+    });
+
+    function resetSteps() {
+        steps.forEach(step => {
+            step.classList.remove('active', 'done');
+        });
+    }
+
+    async function runStatusSimulation() {
+        for (let i = 0; i < steps.length; i++) {
+            steps[i].classList.add('active');
+            await new Promise(r => setTimeout(r, 2000));
+            steps[i].classList.remove('active');
+            steps[i].classList.add('done');
+        }
+    }
+
+    function showResults(data) {
+        statusTracker.style.display = 'none';
+        resultsPanel.style.display = 'block';
+
+        document.getElementById('res-name').innerText = `@${data.profile_name}`;
+        document.getElementById('res-headline').innerText = `Target: ${data.target_job}`;
+
+        // Render Markdown
+        document.getElementById('report-md').innerHTML = marked.parse(data.report);
+
+        // Animate Gauge
+        animateGauge(data.portfolio_score);
+    }
+
+    function animateGauge(score) {
+        const fill = document.getElementById('gauge-fill');
+        const text = document.getElementById('score-val');
+        
+        // Dasharray is 251.2 (2 * PI * 40)
+        const offset = 251.2 - (251.2 * score / 100);
+        fill.style.strokeDashoffset = offset;
+
+        // Color logic
+        if (score < 40) fill.style.stroke = "var(--error-red)";
+        else if (score < 70) fill.style.stroke = "var(--warning-yellow)";
+        else fill.style.stroke = "var(--success-green)";
+
+        // Number count up
+        let current = 0;
+        const interval = setInterval(() => {
+            if (current >= score) {
+                text.innerText = score;
+                clearInterval(interval);
+            } else {
+                current++;
+                text.innerText = current;
+            }
+        }, 20);
+    }
+
+    function showError(msg) {
+        errorBox.innerText = msg;
+        errorBox.style.display = 'block';
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+        resultsPanel.style.display = 'none';
+        inputSection.style.display = 'block';
+        document.getElementById('github_username').value = '';
+        document.getElementById('target_job').value = '';
+    });
+
+    document.getElementById('download-btn').addEventListener('click', () => {
+        window.print();
+    });
+</script>
+
+</body>
+</html>

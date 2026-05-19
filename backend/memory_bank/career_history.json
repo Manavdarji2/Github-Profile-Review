@@ -1,0 +1,19 @@
+{
+    "manavdarji2": {
+        "review_count": 4,
+        "last_reviewed": "2026-05-18T12:58:29.154876Z",
+        "previous_score": 90,
+        "current_score": 80,
+        "target_job": "jr. AIML",
+        "missing_projects": [
+            "End-to-End MLOps Pipeline with CI/CD",
+            "Reinforcement Learning (RL) Application"
+        ],
+        "advice_given": [
+            "Immediately Correct Repository Timestamps",
+            "Deepen MLOps Expertise",
+            "Diversify AI Paradigms",
+            "Quantify Project Impact"
+        ]
+    }
+}
