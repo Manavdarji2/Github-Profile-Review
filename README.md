@@ -118,7 +118,7 @@ Session3/
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/Manavdarji2/Github-Profile-Review.git
+   git clone https://github.com/manav-darji-aiml/Github-Profile-Review.git
    cd Github-Profile-Review
    ```
 
