@@ -2,7 +2,6 @@
 
 An AI-powered tool that audits any public GitHub profile against a target job role — scoring repositories, analyzing technical depth, and generating a personalized improvement roadmap.
 
-**🔗 Live App → [ai-github-portfolio-21838076260.us-central1.run.app](https://ai-github-portfolio-21838076260.us-central1.run.app)**
 
 ---
 
